@@ -18,8 +18,10 @@
 /// ```
 #[macro_export]
 macro_rules! error_struct_custom_display {
-    ($struct_name:ident $( { $( $field_name:ident : $field_type:ty ),* $(,)? } )?,
-     $format_message:expr $(, $( $format_var:ident ), * $(,)? )?) => {
+    ($struct_name:ident $( {
+        $( $field_name:ident : $field_type:ty ),* $(,)?
+    } )?,
+    $format_message:expr $(, $( $format_var:ident ), * $(,)? )?) => {
         pub struct $struct_name {
             $( $( pub $field_name : $field_type ),*, )?
         }
@@ -65,7 +67,9 @@ macro_rules! error_struct_custom_display {
 /// ```
 #[macro_export]
 macro_rules! error_struct {
-    ($struct_name:ident $( { $( $field_name:ident : $field_type:ty ),* $(,)? } )?$(,)?) => {
+    ($struct_name:ident $( {
+        $( $field_name:ident : $field_type:ty ),* $(,)?
+    } )?$(,)?) => {
         #[derive(Debug)]
         pub struct $struct_name {
             $( $( pub $field_name : $field_type ),*, )?
@@ -87,5 +91,52 @@ macro_rules! error_struct {
         }
 
         impl std::error::Error for $struct_name {}
+    };
+}
+
+/// Facilitates the creation of error enums with debug display
+///
+/// # Example
+/// ```
+/// use rs42::error_enum;
+///
+/// error_enum!(ErrorEnumName {
+///     Test,
+///     Data(u32),
+///     OtherTest,
+/// });
+///
+/// let test = ErrorEnumName::Data(42);
+/// assert_eq!(format!("{}", test), "Data(42)");
+/// let test = ErrorEnumName::Test;
+/// assert_eq!(format!("{}", test), "Test");
+/// let test = ErrorEnumName::OtherTest;
+/// assert_eq!(format!("{}", test), "OtherTest");
+///
+/// error_enum!(
+///     OtherErrorEnumName {
+///         Data(u32)
+///     },
+/// );
+/// let test = OtherErrorEnumName::Data(42);
+/// assert_eq!(format!("{}", test), "Data(42)");
+/// ```
+#[macro_export]
+macro_rules! error_enum {
+    ($enum_name:ident {
+        $( $variant:ident$(($variant_type:ty))?),* $(,)?
+    }$(,)?) => {
+        #[derive(Debug)]
+        pub enum $enum_name {
+            $( $variant$(($variant_type))?, )*
+        }
+
+        impl std::fmt::Display for $enum_name {
+            fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                write!(f, "{self:?}")
+            }
+        }
+
+        impl std::error::Error for $enum_name {}
     };
 }
