@@ -65,7 +65,7 @@ pub trait PipeLine: Sized {
     /// ```
     #[allow(dead_code)]
     unsafe fn pipe_unsafe<T>(self, f: unsafe fn(Self) -> T) -> T {
-        f(self)
+        unsafe { f(self) }
     }
 
     /// Calls the given unsafe function passing &mut self as argument and returning the output
@@ -92,7 +92,7 @@ pub trait PipeLine: Sized {
     /// ```
     #[allow(dead_code)]
     unsafe fn pipe_ref_mut_unsafe<T>(&mut self, f: unsafe fn(&mut Self) -> T) -> T {
-        f(self)
+        unsafe { f(self) }
     }
 
     /// Calls the given unsafe function passing &self as argument and returning the output
@@ -112,7 +112,7 @@ pub trait PipeLine: Sized {
     /// ```
     #[allow(dead_code)]
     unsafe fn pipe_ref_unsafe<T>(&self, f: unsafe fn(&Self) -> T) -> T {
-        f(self)
+        unsafe { f(self) }
     }
 
     /// Calls the given c function passing self as argument and returning the output
@@ -125,7 +125,7 @@ pub trait PipeLine: Sized {
     /// use rs42::extensions::PipeLine;
     /// use std::ffi::c_char;
     ///
-    /// extern "C" { fn strlen(s: *const c_char) -> usize; }
+    /// unsafe extern "C" { fn strlen(s: *const c_char) -> usize; }
     ///
     /// unsafe {
     ///     assert_eq!(c"42".as_ptr().pipe_c_fn(strlen), 2);
@@ -133,7 +133,7 @@ pub trait PipeLine: Sized {
     /// ```
     #[allow(dead_code)]
     unsafe fn pipe_c_fn<T>(self, f: unsafe extern "C" fn(Self) -> T) -> T {
-        f(self)
+        unsafe { f(self) }
     }
 }
 
