@@ -3,10 +3,10 @@ use std::hash::Hash;
 
 /// Creates an iterator that yields unique elements from the original iterator in the order they
 /// are first encountered
-pub trait Uniques<I>
+pub trait Uniques
 where
-    I: Iterator,
-    I::Item: Eq + Hash + Clone,
+    Self: Iterator + Sized,
+    Self::Item: Eq + Hash + Clone,
 {
     /// Creates an iterator that yields unique elements from the original iterator in the order
     /// they are first encountered
@@ -37,15 +37,15 @@ where
     ///     _ => panic!(),
     /// }
     /// ```
-    fn uniques(self) -> UniquesIterator<I>;
+    fn uniques(self) -> UniquesIterator<Self>;
 }
 
-impl<I> Uniques<I> for I
+impl<I> Uniques for I
 where
     I: Iterator,
     I::Item: Eq + Hash + Clone,
 {
-    fn uniques(self) -> UniquesIterator<I> {
+    fn uniques(self) -> UniquesIterator<Self> {
         UniquesIterator {
             iter: self,
             seen: HashSet::new(),
